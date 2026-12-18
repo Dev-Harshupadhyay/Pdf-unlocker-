@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test:browser": "node scripts/qa.mjs"
+    "test:browser": "node scripts/qa.mjs",
+    "bench": "node scripts/bench-segmentation.mjs",
+    "screenshot:studio": "node scripts/screenshot-studio.mjs"
   },
   "dependencies": {
     "@libpdf/core": "^0.5.4",

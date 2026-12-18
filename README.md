@@ -24,7 +24,7 @@ No account. No image or document upload. Just useful tools in your browser.
 
 Whether you forgot a PDF password (for your own file), need to convert a PDF to an editable Word document, merge multiple PDFs into one, compress a large file, or turn a photo’s background clean white — everything happens **locally in your browser** using modern JavaScript libraries.
 
-The **Passport Photo** tool removes a portrait background on-device, places the subject on a clean white background, and exports common passport/visa dimensions or a print sheet. The **White Background** tool is a full premium remover studio: person-aware AI cut-out (or smart color detection for everything else), one-click White / Transparent / Custom-color modes, a before-and-after comparison slider, zoomable preview, Ultra-High edge refinement, and a soft natural shadow — with subject pixels kept byte-for-byte original so nothing ever looks washed out. PDF processing remains local too.
+The **Passport Photo** tool removes a portrait background on-device, places the subject on a clean white background, and exports common passport/visa dimensions or a print sheet. The **White Background** tool is a full premium remover studio: a dual-model AI ensemble (person segmenter plus general-object segmentation) with conservative mask fusion, or smart color detection for everything else — plus a manual correction brush to restore or erase any region. One-click White / Transparent / Custom-color modes, a before-and-after comparison slider, zoomable preview, Ultra-High edge refinement, and a soft natural shadow — with subject pixels kept byte-for-byte original so nothing ever looks washed out. PDF processing remains local too.
 
 > 🔒 Your selected documents and photos are processed in browser memory. They are not uploaded to a backend or stored by this site.
 
@@ -63,7 +63,7 @@ The **Passport Photo** tool removes a portrait background on-device, places the 
 | 🗜️ **Compress PDF** | Apply lossless stream/font optimization without reducing image quality. |
 | 🔐 **Protect PDF** | Apply AES-256 PDF password protection or change a password when the current one is provided. |
 | 🪪 **Passport Photo** | Remove a person’s background, make it white (or choose a light finish), crop to passport/visa/custom dimensions, and export a single photo or 4×6/A4 print sheet. |
-| 🎨 **White Background** | Premium background-remover studio: person-aware AI cut-out or smart color detection, one-click **White / Transparent / Custom color** modes, before/after comparison slider, zoom preview, Ultra-High edge refinement (adaptive 0.5–1 px feather), optional soft natural shadow, JPG/PNG/WebP in and out, original resolution, batch of 20 with ZIP download — 100% on-device. |
+| 🎨 **White Background** | Premium background-remover studio: dual-model AI ensemble (person + general-object segmentation) with conservative mask fusion — uncertain pixels always stay foreground — or smart color detection for everything else. Manual correction brush restores accidentally removed regions and erases leftover background. One-click **White / Transparent / Custom color** modes, before/after comparison slider, zoom preview, Ultra-High edge refinement (adaptive 0.5–1 px feather), optional soft natural shadow, JPG/PNG/WebP in and out, original resolution, batch of 20 with ZIP download — 100% on-device. |
 
 ### Passport Photo details
 
@@ -148,7 +148,7 @@ Pdf-unlocker-/
 ## Limitations
 
 - Passport photo presets provide **pixel dimensions at 300 DPI**; they do not guarantee compliance with every country’s official framing, expression, background, or file-size rules.
-- Background removal is person-focused and works best with one well-lit portrait. Fine hair edges and busy scenes may need review; animals and products are not the target use case.
+- Background removal runs entirely on-device. Portraits are handled by the AI person mask, common objects by general-object segmentation, and anything else by smart color detection — the manual correction brush is there for any region that needs a human touch.
 - The AI model/runtime need an internet connection the first time the photo tool is used. Images themselves remain local.
 - PDF-to-Word extracts editable text; it does not reproduce complex layouts, tables, images, or scanned text. OCR is not included.
 - Certificate-encrypted, damaged, or unusual PDFs may not be supported. Editing a signed PDF may invalidate its digital signature.

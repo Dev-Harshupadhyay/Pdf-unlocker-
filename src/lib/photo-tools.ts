@@ -186,10 +186,11 @@ export async function personMaskForBitmap(bitmap: ImageBitmap): Promise<{ values
     canvas.height = 0;
     if (!mask) return null;
 
-    // Sanity check: a usable person mask has a clear subject AND a clear background.
+    // Sanity check: reject only clearly unusable masks (nothing detected, or
+    // the whole frame). Weak-but-real person masks are kept so the caller can
+    // protect those pixels — losing them would mean destroying the subject.
     let foreground = 0;
     let background = 0;
-    const total = width * height;
     for (let i = 0; i < mask.values.length; i++) {
       const confidence = mask.values[i] ?? 0;
       if (confidence > 0.56) foreground++;
@@ -197,7 +198,7 @@ export async function personMaskForBitmap(bitmap: ImageBitmap): Promise<{ values
     }
     const foregroundRatio = foreground / Math.max(1, mask.values.length);
     const backgroundRatio = background / Math.max(1, mask.values.length);
-    if (foregroundRatio < 0.02 || foregroundRatio > 0.97 || backgroundRatio < 0.004 || total <= 0) return null;
+    if (foregroundRatio < 0.006 || foregroundRatio > 0.985 || backgroundRatio < 0.0015) return null;
     return mask;
   } catch {
     return null;

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import {
-  ArrowDownToLine, ArrowRight, Check, ChevronDown, CircleHelp, Download,
-  FileImage, ImagePlus, Info, LoaderCircle, Maximize2, Minus, Moon,
+  ArrowDownToLine, ArrowRight, Brush, Check, ChevronDown, CircleHelp, Download,
+  Eraser, FileImage, ImagePlus, Info, LoaderCircle, Maximize2, Minus, Moon,
   Plus, RefreshCw, ShieldCheck, Sparkles, Sun, Upload, WandSparkles, X,
 } from 'lucide-react';
 import { tools, type ToolId } from '../data/tools';
 import {
-  removeImageBackground, type BgFormat, type BgMode, type BgQuality, type BgStage,
+  analyzeImage, compositeFromAlpha, removeImageBackground,
+  type BgAnalysis, type BgFormat, type BgMethod, type BgMode, type BgQuality, type BgStage,
 } from '../lib/bg-remove';
 import {
   downloadAll, downloadFile, formatSize, type OutputFile,
@@ -30,7 +31,7 @@ interface StudioFile {
   resultUrl?: string;
   resultBlob?: Blob;
   resultName?: string;
-  method?: 'person-ai' | 'smart-color';
+  method?: BgMethod;
 }
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
@@ -80,6 +81,11 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dark, setDark] = useState(() => localStorage.getItem('unfold-bg-dark') === '1');
+  // Manual correction brush: repaint the mask (restore subject / erase background) and recomposite.
+  const [refine, setRefine] = useState<{ analysis: BgAnalysis; tool: 'restore' | 'remove'; size: number } | null>(null);
+  const brushCanvasRef = useRef<HTMLCanvasElement>(null);
+  const paintingRef = useRef(false);
+  const redrawPendingRef = useRef(false);
 
   const tool = tools.find(item => item.id === 'whitebg')!;
   const selected = files.find(item => item.id === selectedId) ?? files[0];
@@ -120,6 +126,7 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
   }, [afterUrl]);
 
   const invalidate = () => {
+    setRefine(null);
     setFiles(current => current.map(item => {
       if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
       return { ...item, status: 'ready' as const, error: undefined, resultUrl: undefined, resultBlob: undefined, resultName: undefined, method: undefined };
@@ -195,6 +202,155 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
     setFiles([]); setSelectedId(''); setError(''); setPermission(false);
   };
 
+  const currentSettings = () => {
+    const effectiveFormat: BgFormat = mode === 'transparent' && format === 'jpg' ? 'png' : format;
+    return { mode, color, quality, shadow: mode === 'white' ? shadow : false, format: effectiveFormat, tolerance, feather };
+  };
+
+  /* ---------------- Manual correction brush ---------------- */
+
+  const drawBrushOverlay = () => {
+    const canvas = brushCanvasRef.current;
+    if (!canvas || !refine) return;
+    const { width, height, alpha } = refine.analysis;
+    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const frame = context.createImageData(width, height);
+    const data = frame.data;
+    for (let i = 0; i < alpha.length; i++) {
+      // Red tint marks pixels the current mask would remove — painting with the
+      // restore brush lowers this tint, erasing raises it.
+      data[i * 4] = 255;
+      data[i * 4 + 1] = 64;
+      data[i * 4 + 2] = 48;
+      data[i * 4 + 3] = Math.round((1 - alpha[i]) * 150);
+    }
+    context.putImageData(frame, 0, 0);
+  };
+
+  const scheduleBrushRedraw = () => {
+    if (redrawPendingRef.current) return;
+    redrawPendingRef.current = true;
+    requestAnimationFrame(() => { redrawPendingRef.current = false; drawBrushOverlay(); });
+  };
+
+  useEffect(() => { if (refine) drawBrushOverlay(); }, [refine]);
+
+  const brushFalloff = (inner: number, outer: number, distance: number) => {
+    if (distance <= inner) return 1;
+    const t = Math.min(1, Math.max(0, (distance - inner) / Math.max(1e-6, outer - inner)));
+    return 1 - t * t * (3 - 2 * t);
+  };
+
+  const paintBrush = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const state = refine;
+    const canvas = brushCanvasRef.current;
+    if (!state || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const centerX = (event.clientX - rect.left) * (state.analysis.width / rect.width);
+    const centerY = (event.clientY - rect.top) * (state.analysis.height / rect.height);
+    const radius = state.size;
+    const { width, height, alpha } = state.analysis;
+    const x0 = Math.max(0, Math.floor(centerX - radius));
+    const x1 = Math.min(width - 1, Math.ceil(centerX + radius));
+    const y0 = Math.max(0, Math.floor(centerY - radius));
+    const y1 = Math.min(height - 1, Math.ceil(centerY + radius));
+    const inner = radius * 0.55;
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const distance = Math.hypot(x - centerX, y - centerY);
+        if (distance > radius) continue;
+        const strength = brushFalloff(inner, radius, distance);
+        const index = y * width + x;
+        if (state.tool === 'restore') {
+          if (alpha[index] < strength) alpha[index] = strength;
+        } else {
+          const keep = 1 - strength;
+          if (alpha[index] > keep) alpha[index] = keep;
+        }
+      }
+    }
+    scheduleBrushRedraw();
+  };
+
+  const onBrushPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (!refine) return;
+    event.preventDefault();
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* capture unsupported */ }
+    paintingRef.current = true;
+    paintBrush(event);
+  };
+  const onBrushPointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (!paintingRef.current) return;
+    event.preventDefault();
+    paintBrush(event);
+  };
+  const onBrushPointerUp = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    paintingRef.current = false;
+    try { event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* already released */ }
+  };
+
+  const startRefine = async () => {
+    const target = selected;
+    if (!target?.resultBlob || busy || refine) return;
+    setError('');
+    setBusy(true);
+    onProcessing(true);
+    setStage('model');
+    try {
+      const analysis = await analyzeImage(target.file, currentSettings(), setStage);
+      const size = Math.min(120, Math.max(6, Math.round(Math.min(analysis.width, analysis.height) / 60)));
+      setZoom(1); setPan({ x: 0, y: 0 }); setSplit(50);
+      setRefine({ analysis, tool: 'restore', size });
+    } catch (cause) {
+      const message = cause instanceof Error && cause.message ? cause.message : 'The image could not be opened for manual refinement.';
+      setError(message); notify(message, true);
+    } finally {
+      setBusy(false); onProcessing(false); setStage('decode');
+    }
+  };
+
+  const applyRefine = async () => {
+    const state = refine;
+    const target = selected;
+    if (!state || !target?.resultBlob || busy) return;
+    setBusy(true);
+    onProcessing(true);
+    setStage('composite');
+    try {
+      const blob = await compositeFromAlpha(state.analysis.imageData, state.analysis.alpha, currentSettings());
+      const url = URL.createObjectURL(blob);
+      setFiles(current => current.map(item => {
+        if (item.id !== target.id) return item;
+        if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+        return {
+          ...item,
+          status: 'done' as const,
+          resultUrl: url,
+          resultBlob: blob,
+          width: state.analysis.width,
+          height: state.analysis.height,
+          method: state.analysis.method,
+          error: undefined,
+        };
+      }));
+      setRefine(null);
+      notify('Manual corrections applied — your brush edits are part of the result.');
+    } catch (cause) {
+      const message = cause instanceof Error && cause.message ? cause.message : 'Could not apply the manual correction.';
+      setError(message); notify(message, true);
+    } finally {
+      setBusy(false); onProcessing(false); setStage('decode');
+    }
+  };
+
+  const cancelRefine = () => {
+    paintingRef.current = false;
+    setRefine(null);
+  };
+
   const run = async () => {
     if (busy || !files.length) return;
     setError('');
@@ -205,8 +361,7 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
     invalidate();
     setBusy(true);
     onProcessing(true);
-    const effectiveFormat: BgFormat = mode === 'transparent' && format === 'jpg' ? 'png' : format;
-    const settings = { mode, color, quality, shadow: mode === 'white' ? shadow : false, format: effectiveFormat, tolerance, feather };
+    const settings = currentSettings();
     let failures = 0;
     let finished = 0;
     try {
@@ -214,7 +369,7 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
         setFiles(current => current.map(entry => entry.id === item.id ? { ...entry, status: 'processing' as const, error: undefined } : entry));
         try {
           const result = await removeImageBackground(item.file, settings, setStage);
-          const extension = effectiveFormat;
+          const extension = settings.format;
           const suffix = mode === 'white' ? 'white-bg' : mode === 'transparent' ? 'transparent' : 'custom-bg';
           const stem = item.file.name.replace(/\.[^.]+$/, '');
           const resultUrl = URL.createObjectURL(result.blob);
@@ -378,7 +533,7 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
                         <span className="bs-file-thumb">{item.status === 'processing' ? <LoaderCircle size={16} className="spin" /> : <ImagePlus size={16} />}</span>
                         <span className="bs-file-meta">
                           <strong title={item.file.name}>{item.file.name}</strong>
-                          <small>{item.width} × {item.height} px<span>·</span>{formatSize(item.file.size)}{item.method && <><span>·</span>{item.method === 'person-ai' ? 'AI cut-out' : 'Smart color'}</>}</small>
+                          <small>{item.width} × {item.height} px<span>·</span>{formatSize(item.file.size)}{item.method && <><span>·</span>{item.method === 'smart-color' ? 'Smart color' : 'AI cut-out'}</>}</small>
                           {item.status === 'error' && <em className="bs-file-error">{item.error}</em>}
                         </span>
                         {item.status === 'done' && <Check size={15} className="bs-file-done" />}
@@ -466,6 +621,23 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
                     <div className="bs-zoom-layer" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
                       {!beforeUrl ? (
                         <div className="bs-empty-preview"><ImagePlus size={26} /><span>Add an image to preview it here.</span></div>
+                      ) : refine ? (
+                        <div
+                          className="bs-refine-frame"
+                          style={{ aspectRatio: selected ? `${selected.width} / ${selected.height}` : '4 / 3' }}
+                        >
+                          <img src={beforeUrl} alt="Original image for manual refinement" draggable={false} />
+                          <canvas
+                            ref={brushCanvasRef}
+                            className="bs-brush-overlay"
+                            aria-label="Brush canvas — paint to restore the subject or erase leftover background"
+                            onPointerDown={onBrushPointerDown}
+                            onPointerMove={onBrushPointerMove}
+                            onPointerUp={onBrushPointerUp}
+                            onPointerCancel={onBrushPointerUp}
+                          />
+                          <span className="ba-tag bs-brush-tag">{refine.tool === 'restore' ? 'Restore · paint to keep' : 'Erase · paint to remove'}</span>
+                        </div>
                       ) : (
                         <div
                           className={`ba-frame${afterUrl ? ' ba-ready' : ''}`}
@@ -495,8 +667,25 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
                     </div>
                     {busy && <div className="bs-busy-veil"><LoaderCircle size={26} className="spin" /><span>{stageLabel[stage]}</span></div>}
                   </div>
+                  {refine && (
+                    <div className="bs-refine-bar" role="toolbar" aria-label="Manual correction brush">
+                      <button type="button" className={`bs-brush-btn${refine.tool === 'restore' ? ' bs-brush-active' : ''}`} aria-pressed={refine.tool === 'restore'} onClick={() => setRefine(current => current ? { ...current, tool: 'restore' } : current)} disabled={busy}>
+                        <Brush size={14} />Restore subject
+                      </button>
+                      <button type="button" className={`bs-brush-btn${refine.tool === 'remove' ? ' bs-brush-active' : ''}`} aria-pressed={refine.tool === 'remove'} onClick={() => setRefine(current => current ? { ...current, tool: 'remove' } : current)} disabled={busy}>
+                        <Eraser size={14} />Erase background
+                      </button>
+                      <label className="bs-brush-size">Size
+                        <input type="range" min={6} max={120} value={refine.size} aria-label="Brush size" disabled={busy}
+                          onChange={event => setRefine(current => current ? { ...current, size: Number(event.target.value) } : current)} />
+                      </label>
+                      <span className="bs-refine-hint">Red tint = background that will be removed.</span>
+                      <button type="button" className="bs-refine-cancel" onClick={cancelRefine} disabled={busy}>Cancel</button>
+                      <button type="button" className="bs-refine-apply" onClick={applyRefine} disabled={busy}>Apply changes</button>
+                    </div>
+                  )}
                   <div className="bs-zoom-bar">
-                    <span className="bs-method-badge">{selected?.method === 'person-ai' ? <><WandSparkles size={12} />AI person cut-out</> : selected?.method === 'smart-color' ? <><Sparkles size={12} />Smart color detection</> : <><ShieldCheck size={12} />Nothing leaves your device</>}</span>
+                    <span className="bs-method-badge">{selected?.method === 'ai-person' ? <><WandSparkles size={12} />AI person cut-out</> : selected?.method === 'ai-object' ? <><WandSparkles size={12} />AI object cut-out</> : selected?.method === 'smart-color' ? <><Sparkles size={12} />Smart color detection</> : <><ShieldCheck size={12} />Nothing leaves your device</>}</span>
                     <span className="bs-zoom-controls">
                       <button className="icon-button" onClick={() => setZoom(value => Math.max(1, value - 0.25))} aria-label="Zoom out" disabled={!afterUrl || zoom <= 1}><Minus size={14} /></button>
                       <small>{Math.round(zoom * 100)}%</small>
@@ -506,7 +695,18 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
                   </div>
                   <div className="bs-preview-caption">
                     <span><ShieldCheck size={13} />Subject pixels stay original — no filters, ever.</span>
-                    <span>{afterUrl ? 'Drag the handle to compare · scroll to zoom' : 'Process to unlock before / after'}</span>
+                    <span className="bs-caption-actions">
+                      {refine
+                        ? 'Paint your correction, then Apply changes'
+                        : afterUrl
+                          ? <>Drag to compare · scroll to zoom</>
+                          : 'Process to unlock before / after'}
+                      {afterUrl && !busy && !refine && (
+                        <button type="button" className="bs-refine-open" onClick={startRefine} title="Manually restore removed areas or erase leftover background">
+                          <Brush size={13} />Refine mask
+                        </button>
+                      )}
+                    </span>
                   </div>
                 </div>
 
@@ -517,7 +717,7 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
                       {files.filter(item => item.status === 'done' && item.resultUrl).map(item => (
                         <div className="output-row" key={item.id}>
                           <span className="output-file-icon"><FileImage size={23} strokeWidth={1.5} /><span>{item.resultName?.split('.').pop()?.toUpperCase()}</span></span>
-                          <div className="output-file-info"><strong title={item.resultName}>{item.resultName}</strong><small>{item.resultBlob ? formatSize(item.resultBlob.size) : ''}<span>·</span>{item.width} × {item.height} px<span>·</span>{item.method === 'person-ai' ? 'AI cut-out' : 'Smart color'}</small></div>
+                          <div className="output-file-info"><strong title={item.resultName}>{item.resultName}</strong><small>{item.resultBlob ? formatSize(item.resultBlob.size) : ''}<span>·</span>{item.width} × {item.height} px<span>·</span>{item.method === 'smart-color' ? 'Smart color' : 'AI cut-out'}</small></div>
                           <button className="download-one icon-button" aria-label={`Download ${item.resultName}`} title="Download file" onClick={() => downloadFile({ id: item.id, name: item.resultName!, blob: item.resultBlob! })}><Download size={18} /></button>
                         </div>
                       ))}
@@ -542,7 +742,7 @@ export default function BackgroundStudio({ onToolSelect, onDialog, notify, onPro
                 {downloading ? <LoaderCircle size={16} className="spin" /> : <Download size={16} />}{downloading ? 'Preparing download…' : actionLabel}{!downloading && <ArrowDownToLine size={15} />}
               </button>
             ) : (
-              <button className="button bs-glow-button workspace-action" onClick={run} disabled={busy || !files.length}>
+              <button className="button bs-glow-button workspace-action" onClick={run} disabled={busy || !!refine || !files.length}>
                 {busy ? <LoaderCircle size={16} className="spin" /> : <WandSparkles size={16} />}{actionLabel}{!busy && <ArrowRight size={16} />}
               </button>
             )}

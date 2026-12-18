@@ -8,3 +8,5 @@ dist/
 coverage/
 build/
 out/
+test-artifacts/
+shots/

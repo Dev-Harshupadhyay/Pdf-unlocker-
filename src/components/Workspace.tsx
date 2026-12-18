@@ -158,7 +158,7 @@ export default function Workspace({ activeTool, onToolSelect, onDialog, notify, 
   return (
     <section className="workspace" id="workspace" aria-label="PDF toolkit workspace">
       <aside className="tool-sidebar">
-        <div className="sidebar-heading">YOUR PDF TOOLKIT <span>{String(tools.length).padStart(2, '0')}</span></div>
+        <div className="sidebar-heading">YOUR FILE TOOLKIT <span>{String(tools.length).padStart(2, '0')}</span></div>
         <div className="sidebar-group-label">THE EVERYDAY ESSENTIALS</div>
         <nav className="tool-nav" aria-label="PDF tools">
           {tools.map((item, index) => <div key={item.id}>

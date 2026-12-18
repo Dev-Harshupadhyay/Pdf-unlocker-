@@ -20,7 +20,7 @@ export function TrustStrip() {
 
 export function HowItWorks() {
   const steps = [
-    { icon: Upload, number: '01', title: 'Bring your PDFs.', text: 'Choose your files or drop them right in. One at a time, or all together.' },
+    { icon: Upload, number: '01', title: 'Bring your files.', text: 'Choose your PDFs or a portrait photo, or drop them right in.' },
     { icon: KeyRound, number: '02', title: 'Make a little change.', text: 'Pick a tool, add a password if needed, and give us the go-ahead.' },
     { icon: Download, number: '03', title: 'Get on with your day.', text: 'Download your new files. Same ideas, a whole lot less hassle.' },
   ];
@@ -31,7 +31,7 @@ export function HowItWorks() {
 }
 
 export function MoreTools({ onSelect }: { onSelect: (id: ToolId, scroll?: boolean) => void }) {
-  const featured: ToolId[] = ['word', 'merge', 'jpg', 'compress'];
+  const featured: ToolId[] = ['photo', 'word', 'merge', 'jpg'];
   return <section className="more-tools-section section-space" id="all-tools">
     <div className="section-heading section-heading-split"><div><span className="eyebrow">THERE’S A TOOL FOR THAT.</span><h2>More ways to move your work forward.</h2><p>From the first draft to the final file. We’ve got the in-between.</p></div><a href="#workspace" className="text-button browse-tools">Meet your toolkit <ArrowUpRight size={16} /></a></div>
     <div className="more-tools-grid">{featured.map(id => {
@@ -58,8 +58,9 @@ const faqs = [
   { q: 'Can I work with several PDFs at once?', a: 'Absolutely. Add up to 20 files, each under 50 MB. For unlocking, use one shared password or choose “Different passwords” to enter a password for each file. Download your results individually or together in a ZIP.' },
   { q: 'Are my files uploaded or stored anywhere?', a: 'No. Your files and passwords stay in your browser’s temporary memory. There’s no server upload, no account, and no file storage. Refresh or close this page to clear your workspace. Download any results you want to keep first.' },
   { q: 'Will my PDFs keep their original quality?', a: 'Unlocking preserves your PDF’s original content, fonts, and page layout. Lossless compression keeps image quality, although file-size savings vary. As with any PDF editing, digital signatures may become invalid. Always review your results and keep your originals.' },
+  { q: 'Can I make a passport photo with a white background?', a: 'Yes. Choose Passport Photo, add one clear portrait, and select the 35 × 45 mm passport/ID preset or the 51 × 51 mm square visa preset. The person-segmentation model runs in your browser; you can adjust the crop and download a single image or 4×6 / A4 print sheet. Check the photo rules for the organisation you are applying to before submitting.' },
   { q: 'What should I expect from PDF to Word?', a: 'You’ll get editable text with basic styling and page breaks. It works best with text-based PDFs; complex tables, images, and exact layouts aren’t recreated. Scanned PDFs need OCR, which isn’t available here. You can also export plain text.' },
-  { q: 'Do I need an account or a subscription?', a: 'Nope. All eight tools are free to use, with no sign-up or subscription. Just bring your files and a browser. Larger jobs use your device’s memory, so working in smaller batches can help on older phones and computers.' },
+  { q: 'Do I need an account or a subscription?', a: 'Nope. All nine tools are free to use, with no sign-up or subscription. Just bring your files and a browser. Larger jobs use your device’s memory, so working in smaller batches can help on older phones and computers.' },
 ];
 
 export function FAQSection() {
@@ -68,7 +69,7 @@ export function FAQSection() {
 }
 
 export function Footer({ onDialog }: { onDialog: (name: DialogName) => void }) {
-  return <footer className="site-footer"><div className="container"><div className="footer-top"><div><Brand footer /><p>A little more flow for your files.</p></div><nav aria-label="Footer navigation"><a href="#workspace">PDF toolkit</a><a href="#how-it-works">How it works</a><button onClick={() => onDialog('privacy')}>Privacy</button><button onClick={() => onDialog('terms')}>Terms</button><button onClick={() => onDialog('help')}>Need a hand?</button></nav><a className="back-to-top" href="#">Back to the top <ArrowUp size={14} /></a></div><div className="footer-bottom"><span>© 2026 Unfold. More possibility, less paperwork.</span><span><span className="live-dot" />Made to work on your device.</span></div></div></footer>;
+  return <footer className="site-footer"><div className="container"><div className="footer-top"><div><Brand footer /><p>A little more flow for your files.</p></div><nav aria-label="Footer navigation"><a href="#workspace">File toolkit</a><a href="#how-it-works">How it works</a><button onClick={() => onDialog('privacy')}>Privacy</button><button onClick={() => onDialog('terms')}>Terms</button><button onClick={() => onDialog('help')}>Need a hand?</button></nav><a className="back-to-top" href="#">Back to the top <ArrowUp size={14} /></a></div><div className="footer-bottom"><span>© 2026 Unfold. More possibility, less paperwork.</span><span><span className="live-dot" />Made to work on your device.</span></div></div></footer>;
 }
 
 function ArrowUp({ size }: { size: number }) { return <ArrowUpRight size={size} style={{ transform: 'rotate(-45deg)' }} />; }

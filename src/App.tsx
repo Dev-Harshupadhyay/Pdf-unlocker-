@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CircleCheck, Info, ShieldCheck, Sparkles, X } from 'lucide-react';
 import Header from './components/Header';
 import Workspace from './components/Workspace';
+import PhotoWorkspace from './components/PhotoWorkspace';
 import Dialog, { type DialogName } from './components/Dialog';
 import { FAQSection, Footer, HowItWorks, MoreTools, PromiseSection, TrustStrip } from './components/Sections';
 import type { ToolId } from './data/tools';
@@ -41,7 +42,7 @@ export default function App() {
 
   return (
     <>
-      <a className="skip-link" href="#workspace">Skip to PDF tools</a>
+      <a className="skip-link" href="#workspace">Skip to tools</a>
       <Header onToolSelect={selectTool} />
       <main>
         <div className="top-area">
@@ -51,7 +52,7 @@ export default function App() {
               <div className="hero-copy">
                 <span className="hero-eyebrow"><Sparkles size={13} strokeWidth={1.8} />A LITTLE LESS ADMIN. A LOT MORE POSSIBILITY.</span>
                 <h1 id="hero-title">Your PDFs.<br /><span>Without the limits.</span></h1>
-                <p>Unlock, convert, and organize your PDFs in a few clicks.<br className="desktop-break" /> All the tools you need. None of the hassle.</p>
+                <p>Unlock, convert, and organize PDFs—or make a portrait passport-ready.<br className="desktop-break" /> All the tools you need. None of the hassle.</p>
               </div>
               <div className="hero-art" aria-hidden="true">
                 <div className="hero-art-halo" />
@@ -63,7 +64,10 @@ export default function App() {
                 <span className="art-file-label docx-label">DOCX</span>
               </div>
             </section>
-            <Workspace activeTool={activeTool} onToolSelect={selectTool} onDialog={setDialog} notify={notify} onProcessing={setProcessing} />
+            {activeTool === 'photo'
+              ? <PhotoWorkspace onToolSelect={selectTool} onDialog={setDialog} notify={notify} onProcessing={setProcessing} />
+              : <Workspace activeTool={activeTool} onToolSelect={selectTool} onDialog={setDialog} notify={notify} onProcessing={setProcessing} />
+            }
             <TrustStrip />
           </div>
         </div>

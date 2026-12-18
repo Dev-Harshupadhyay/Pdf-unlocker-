@@ -46,11 +46,11 @@ export default function Header({ onToolSelect }: HeaderProps) {
         <nav className={`desktop-nav${mobileOpen ? ' mobile-open' : ''}`} aria-label="Main navigation">
           <div className="tools-menu" ref={menuRef}>
             <button className={`nav-link${menuOpen ? ' is-open' : ''}`} onClick={() => setMenuOpen(value => !value)} aria-expanded={menuOpen} aria-controls="tools-dropdown">
-              All PDF tools <ChevronDown size={14} className={menuOpen ? 'rotate' : ''} />
+              All tools <ChevronDown size={14} className={menuOpen ? 'rotate' : ''} />
             </button>
             {menuOpen && (
               <div className="tools-dropdown" id="tools-dropdown">
-                <div className="dropdown-heading"><span>A little help for every PDF.</span><span>8 free tools</span></div>
+                <div className="dropdown-heading"><span>A little help for every file.</span><span>9 free tools</span></div>
                 <div className="dropdown-grid">
                   {tools.map(tool => <button key={tool.id} className="dropdown-tool" onClick={() => select(tool.id)}>
                     <span className={`tool-icon ${tool.color}`}><tool.icon size={20} strokeWidth={1.7} /></span>

@@ -39,14 +39,14 @@ export default function Dialog({ name, onClose }: { name: DialogName; onClose: (
         {name === 'privacy' && <div className="dialog-content">
           <p>We built Unfold to help with your documents—not to collect them.</p>
           <ul className="promise-list">
-            <li><Check size={18} /><div><strong>Everything happens on your device.</strong><p>PDFs, images, and passwords are processed in your browser. They are never sent to a server.</p></div></li>
+            <li><Check size={18} /><div><strong>Everything happens on your device.</strong><p>PDFs, photos, and passwords are processed in your browser. Your files are never sent to a server.</p></div></li>
             <li><Check size={18} /><div><strong>No account. No file storage.</strong><p>Your files stay in temporary browser memory. Refresh or close the page to clear the workspace.</p></div></li>
             <li><Check size={18} /><div><strong>You choose what to share.</strong><p>We only access the files you explicitly select. No camera, contacts, or full-device access is requested.</p></div></li>
           </ul>
-          <p className="dialog-note">Fonts and website assets may load from a network, but your document content never does.</p>
+          <p className="dialog-note">The photo tool downloads its small on-device AI model and WebAssembly runtime from Google/JSDelivr when first used. Your image is processed locally and is never included in those requests. Website fonts may also load from a network.</p>
         </div>}
         {name === 'permission' && <div className="dialog-content">
-          <p>A PDF can contain someone else’s private or copyrighted work. Before making changes, please confirm that you own the file or have the owner’s permission.</p>
+          <p>A PDF or photo can contain someone else’s private or copyrighted work. Before making changes, please confirm that you own the file or have the owner’s permission.</p>
           <h3>What happens when I confirm?</h3>
           <p>You authorize this browser to read and process only the files you chose. We don’t ask for access to other files on your device.</p>
           <h3>What about passwords?</h3>
@@ -54,9 +54,10 @@ export default function Dialog({ name, onClose }: { name: DialogName; onClose: (
           <p className="dialog-note">Your original files are never overwritten. Results are saved as new files.</p>
         </div>}
         {name === 'help' && <div className="dialog-content">
-          <p>Here are a few things that help your PDFs feel right at home.</p>
+          <p>Here are a few things that help your PDFs and passport photos feel right at home.</p>
           <h3>Start small. Or bring a stack.</h3><p>Add up to 20 files at once, each under 50 MB. Modern browsers work best, especially for larger documents.</p>
           <h3>A locked file?</h3><p>Use the correct opening password. With several PDFs, use one shared password or choose “Different passwords” to enter one per file.</p>
+          <h3>Making a passport photo?</h3><p>Use one well-lit portrait with a person facing the camera. Choose 35 × 45 mm or a square visa size, fine-tune the crop, and review the result against your application’s photo rules. The AI model runs on your device; its model files download from Google/JSDelivr, not your photo.</p>
           <h3>Converting to Word?</h3><p>Text-based PDFs work best. You’ll get editable paragraphs, not a perfect recreation of complex layouts. Scanned PDFs need OCR, which isn’t included.</p>
           <h3>Something didn’t work?</h3><p>Check the message next to your file, double-check the password, or try another PDF. Your original is always safe.</p>
         </div>}

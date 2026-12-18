@@ -1,191 +1,156 @@
 <div align="center">
 
-# 🔓 Pdf-Unlocker
+# 🔓 Unfold — Your PDFs. Without the limits.
 
-### Your PDFs. Without the limits.
+**Unlock and organize PDFs, turn portraits into print-ready passport photos, and keep everything on your device.**
 
-**Unlock password-protected PDFs, convert PDF to Word, merge, split, compress & protect — 100% privately, right in your browser.**
-
-No upload. No server. No sign-up. No file ever leaves your device.
+No account. No image or document upload. Just useful tools in your browser.
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-7-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-on--device_AI-4285F4?style=for-the-badge&logo=google&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
 </div>
 
 ---
 
-## 📖 Introduction
+## Introduction
 
-**Pdf-Unlocker** is a complete, responsive, browser-based PDF toolkit built with **React, TypeScript, HTML & CSS**. It helps you work with PDFs quickly and safely — without uploading your private documents to any server.
+**Unfold** is a responsive, browser-based PDF and photo toolkit built with React, TypeScript, HTML, and CSS. It helps you unlock, convert, arrange, resize, and protect everyday files without sending them to an app server.
 
-Whether you forgot a PDF password (for your own file), need to convert a PDF to an editable Word document, merge multiple PDFs into one, or compress a large file — everything happens **locally in your browser** using modern JavaScript libraries.
+The new **Passport Photo** tool removes a portrait background on-device, places the subject on a clean white background, and exports common passport/visa dimensions or a print sheet. PDF processing remains local too.
 
-> 🔒 **Privacy first:** All processing is done in browser memory. Your files and passwords are never sent to a server, stored, or shared.
+> 🔒 Your selected documents and photos are processed in browser memory. They are not uploaded to a backend or stored by this site.
 
----
+## Screenshots
 
-## 📸 Screenshots
+### PDF toolkit
 
-### 🏠 Homepage — Hero & Toolkit Workspace
+![Unfold PDF toolkit](docs/screenshot-home.png)
 
-![Homepage — hero and PDF toolkit workspace](docs/screenshot-home.png)
+### Passport photo editor
 
-### ⚙️ How it works & Tool cards
+![Passport photo editor with white background, size presets, and print options](docs/screenshot-passport-photo.png)
 
-![How it works and tool cards](docs/screenshot-tools.png)
+### More tools
 
----
+![How it works and available tools](docs/screenshot-tools.png)
 
-## ✨ Features
+## Features
 
-| Tool | Description |
-|------|-------------|
-| 🔓 **Unlock PDF** | Unlock password-protected PDFs — **multi-PDF support (up to 20 files)**, shared or individual passwords, original content preserved |
-| 📄 **PDF to Word (DOCX)** | Convert PDF to editable `.docx` with basic text styling & page breaks. Optional `.txt` output |
-| 🔀 **Merge PDF** | Combine multiple PDFs in your chosen order into one file |
-| 🖼️ **PDF to JPG** | Render every page as a high-quality JPG image |
-| 📑 **JPG to PDF** | Combine JPEG/PNG images into automatically oriented A4 PDF pages |
-| ✂️ **Split PDF** | Export individual pages or selected page ranges |
-| 🗜️ **Compress PDF** | Lossless stream & font optimization — already optimized files are kept as-is |
-| 🔐 **Protect PDF** | AES-256 password protection, including changing an existing password |
+| Tool | What it does |
+|---|---|
+| 🔓 **Unlock PDF** | Unlock up to 20 password-protected PDFs in one batch, using one shared password or per-file passwords. Correct passwords are required; there is no password cracking. |
+| 📄 **PDF to Word** | Export selectable PDF text to editable `.docx` or `.txt`. |
+| 🔀 **Merge PDF** | Combine PDFs in the order you choose. |
+| 🖼️ **PDF to JPG** | Render PDF pages as JPG images. |
+| 📑 **JPG to PDF** | Place JPEG and PNG images onto automatically oriented A4 pages. |
+| ✂️ **Split PDF** | Export individual pages or selected page ranges. |
+| 🗜️ **Compress PDF** | Apply lossless stream/font optimization without reducing image quality. |
+| 🔐 **Protect PDF** | Apply AES-256 PDF password protection or change a password when the current one is provided. |
+| 🪪 **Passport Photo** | Remove a person’s background, make it white (or choose a light finish), crop to passport/visa/custom dimensions, and export a single photo or 4×6/A4 print sheet. |
 
-### More highlights
-- 📂 **Drag & drop** + native multi-file selection
-- 🗑️ Easy file removal & reordering (merge / images)
-- 📦 Download files individually or together as a **ZIP**
-- 👁️ Password visibility toggle & clear per-file error messages
-- 📊 Real-time progress for every file
-- 🧪 Locally generated sample documents to test instantly
-- 📱 Fully responsive — mobile, tablet & desktop
-- ♿ Accessible dialogs, FAQ accordion & privacy info
+### Passport Photo details
 
----
+- **Passport / ID:** 35 × 45 mm (413 × 531 px at 300 DPI)
+- **Square visa:** 51 × 51 mm (602 × 602 px at 300 DPI)
+- **Custom:** set width and height in millimetres
+- White, pale-blue, soft-gray, or transparent background
+- Zoom and vertical-position controls
+- JPG or PNG output; transparency is preserved as PNG
+- Single image, 4×6-inch print sheet, or A4 print sheet
+- Accepts JPG, PNG, and WebP portraits up to 20 MB
 
-## 🛠️ Tech Stack
+The cutout uses MediaPipe’s person-segmentation model in the browser. It is designed for clear, single-person portraits; it is not a universal object/background remover. Always review the result and check the photo rules of the passport, visa, or organisation you are applying to.
 
-| Layer | Technology |
-|-------|------------|
-| **Frontend** | React 19, TypeScript, HTML5, CSS3 |
-| **Styling** | Tailwind CSS 4, custom CSS |
-| **Build Tool** | Vite 7 |
-| **PDF Engine** | `@libpdf/core`, `pdfjs-dist` (PDF.js) |
-| **Word Export** | `docx` |
-| **ZIP Export** | `jszip` |
-| **Icons** | `lucide-react` |
+## Privacy and permission
 
----
+- **No backend upload:** selected PDFs, photos, and passwords stay in the browser. Originals are never overwritten.
+- **Permission first:** users confirm that they own the file or have permission to modify it.
+- **On-device photo AI:** the first background-removal run downloads the MediaPipe WebAssembly runtime from jsDelivr and the small segmentation model from Google’s public model host. Those requests fetch model/runtime assets only; the selected photo is processed locally and is not included in the requests. An internet connection is needed to load these assets.
+- **Website assets:** the site also loads fonts from Google Fonts. File content is never sent with font requests.
+- Refreshing or closing the page clears the working session; download any results you want to keep first.
 
-## 🚀 Getting Started
+## Tech stack
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) 18+ (recommended 20+)
-- npm (comes with Node.js)
+| Area | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, HTML5, CSS3 |
+| Styling | Tailwind CSS 4 and custom responsive CSS |
+| Build | Vite 7 |
+| PDF processing | `@libpdf/core`, `pdfjs-dist` |
+| Photo segmentation | `@mediapipe/tasks-vision` + MediaPipe Selfie Segmenter |
+| DOCX / ZIP | `docx`, `jszip` |
+| Icons | `lucide-react` |
 
-### Installation & Run
+## Run locally
+
+**Prerequisites:** Node.js 20+ and npm.
 
 ```bash
-# Clone the repo
 git clone https://github.com/Dev-Harshupadhyay/Pdf-unlocker-.git
 cd Pdf-unlocker-
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
 
-Open the URL shown in your terminal (usually `http://localhost:5173`) in your browser. 🎉
-
-### Build for Production
+Open the local URL shown by Vite, usually `http://localhost:5173`.
 
 ```bash
-npm run build      # Type-check + production build
-npm run preview    # Preview the production build locally
+npm run build      # TypeScript check + production build
+npm run preview    # Preview the built site
 ```
 
----
+## Browser checks
 
-## 📋 How to Use
-
-1. **Choose a tool** from the homepage — e.g. *Unlock PDF* or *PDF to Word*.
-2. **Select or drag & drop** your PDF file(s). For unlocking, enter the password you already know.
-3. **Confirm permission** — tick the checkbox confirming you own the file or have permission to process it.
-4. **Click Process** and wait for the progress bar.
-5. **Download** your result individually, or download all files as a ZIP.
-
-> ⚠️ **Note:** Unlocking requires the correct password. This tool does **not** crack, guess, or recover passwords. It only removes the restriction when you provide the valid password for a file you own / have permission to use.
-
----
-
-## 📁 Project Structure
-
+```bash
+npx playwright install --with-deps chromium
+npm run build
+npm run test:browser
 ```
+
+The browser checks cover PDF operations, photo permission, local person cutout, white/transparent backgrounds, passport dimensions, print-sheet downloads, dialogs, navigation, and responsive overflow. The photo test loads the public MediaPipe model/runtime assets from their CDNs.
+
+## Project structure
+
+```text
 Pdf-unlocker-/
-├── docs/                   # Screenshots for README
-├── public/                 # Static assets (images, favicon)
-├── scripts/                # Browser QA / smoke test scripts
+├── docs/                   # README screenshots
+├── public/images/           # Hero illustration and sample portrait
+├── scripts/                # Browser QA and screenshot scripts
 ├── src/
-│   ├── components/         # Header, Workspace, Dialog, Sections
-│   ├── data/               # Tool definitions
-│   ├── lib/                # PDF processing logic
-│   ├── utils/              # Helpers (cn, etc.)
-│   ├── App.tsx             # Main app
-│   ├── main.tsx            # Entry point
-│   └── index.css           # Global styles
+│   ├── components/         # PDF workspace, photo workspace, dialogs, sections
+│   ├── data/tools.ts       # Tool labels, descriptions, and icons
+│   ├── lib/pdf-tools.ts    # PDF processing
+│   ├── lib/photo-tools.ts  # On-device segmentation, cropping, and export
+│   ├── App.tsx
+│   └── index.css
 ├── index.html
 ├── package.json
-├── tsconfig.json
 └── vite.config.ts
 ```
 
----
+## Limitations
 
-## 🔒 Privacy & Permission
+- Passport photo presets provide **pixel dimensions at 300 DPI**; they do not guarantee compliance with every country’s official framing, expression, background, or file-size rules.
+- Background removal is person-focused and works best with one well-lit portrait. Fine hair edges and busy scenes may need review; animals and products are not the target use case.
+- The AI model/runtime need an internet connection the first time the photo tool is used. Images themselves remain local.
+- PDF-to-Word extracts editable text; it does not reproduce complex layouts, tables, images, or scanned text. OCR is not included.
+- Certificate-encrypted, damaged, or unusual PDFs may not be supported. Editing a signed PDF may invalidate its digital signature.
+- PDF-to-JPG is limited to 100 pages per file; splitting is limited to 200 selected pages per file. Large files depend on available device memory.
 
-- Documents and passwords stay **in browser memory only** — nothing is uploaded.
-- You explicitly select files and confirm ownership / permission before processing.
-- Originals are **never overwritten**; the workspace is cleared on refresh.
-- The site loads fonts from Google Fonts. Document contents are never sent with those requests.
+## Contributing
 
----
+Issues and pull requests are welcome. For substantial changes, please open an issue first to discuss what you would like to change.
 
-## ⚠️ Limitations
+## License
 
-- PDF-to-Word extracts editable text — it is not an exact reproduction of complex layouts, images, or tables. OCR is not included.
-- Certificate-encrypted PDFs and some unusual / damaged PDFs may not be supported.
-- Editing a signed document may invalidate its digital signature.
-- PDF-to-JPG is limited to 100 pages per file; splitting is limited to 200 selected pages per file.
-- Very large documents depend on your device's available memory.
-
----
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome!
-
-1. Fork the repo
-2. Create your feature branch (`git checkout -b feat/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feat/amazing-feature`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
-
----
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-**Made with ❤️ for private, hassle-free PDF work.**
-
-⭐ If you like this project, give it a star on GitHub!
+**Made with ❤️ for private, hassle-free file work.**
 
 </div>

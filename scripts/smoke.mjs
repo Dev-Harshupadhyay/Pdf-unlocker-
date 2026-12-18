@@ -1,0 +1,67 @@
+import { chromium } from '@playwright/test';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const root = '/home/user';
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
+await context.route('https://unfold.test/**', async route => {
+  const pathname = new URL(route.request().url()).pathname;
+  const file = pathname === '/' ? 'dist/index.html' : 'public' + pathname;
+  try { await route.fulfill({ path: path.join(root, file), contentType: pathname === '/' ? 'text/html' : undefined }); }
+  catch { await route.abort(); }
+});
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+page.on('console', msg => { if(msg.type() === 'error') console.log('CONSOLE:', msg.text()); });
+await page.goto('https://unfold.test/');
+await page.evaluate(() => document.fonts.ready);
+await page.waitForTimeout(700);
+await fs.mkdir(path.join(root, 'test-artifacts'), { recursive: true });
+await page.screenshot({ path: path.join(root, 'test-artifacts/desktop.png'), fullPage: true });
+console.log('INITIAL LAYOUT:', await page.evaluate(() => {
+  const selectors = ['.site-header','.hero','.workspace','.tool-sidebar','.workspace-titlebar','.dropzone','.tool-settings','.permission-row','.workspace-footer','.trust-strip'];
+  return selectors.map(selector => { const e = document.querySelector(selector); const r = e.getBoundingClientRect(); return { selector, top: Math.round(r.top), height: Math.round(r.height), width: Math.round(r.width) }; });
+}));
+console.log('OVERFLOW:', await page.evaluate(() => ({ body: document.body.scrollWidth, window: innerWidth })));
+await page.getByRole('button', { name: 'Try a sample PDF', exact: true }).click();
+await page.getByText('a-little-possibility-locked.pdf', { exact: true }).waitFor();
+console.log('Sample added:', await page.locator('#pdf-password').inputValue());
+await page.locator('.workspace-action').click();
+await page.getByRole('alert').waitFor();
+console.log('Permission gate:', await page.getByRole('alert').innerText());
+await page.getByRole('checkbox').check();
+await page.locator('.workspace-action').click();
+await page.getByText('One less thing on your list.').waitFor({timeout:30000});
+console.log('Unlock result:', await page.locator('.output-row').innerText());
+const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button',{name:'Download file',exact:true}).click()]);
+console.log('Download:', download.suggestedFilename());
+await download.saveAs(path.join(root, 'test-artifacts', download.suggestedFilename()));
+await page.getByRole('button',{name:'Start fresh',exact:true}).click();
+await page.getByRole('button',{name:'PDF to Word',exact:false}).first().click();
+await page.getByRole('button',{name:'Try a sample PDF',exact:true}).click();
+await page.getByText('a-little-possibility.pdf',{exact:true}).waitFor();
+await page.getByRole('checkbox').check();
+await page.locator('.workspace-action').click();
+await page.getByText('One less thing on your list.').waitFor({timeout:30000});
+console.log('Word result:', await page.locator('.output-row').innerText());
+const [wordDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button',{name:'Download file',exact:true}).click()]);
+await wordDownload.saveAs(path.join(root, 'test-artifacts', wordDownload.suggestedFilename()));
+await page.getByRole('button',{name:'Start fresh',exact:true}).click();
+await page.getByRole('button',{name:'PDF to JPG',exact:true}).first().click();
+await page.getByRole('button',{name:'Try a sample PDF',exact:true}).click();
+await page.getByText('a-little-possibility.pdf',{exact:true}).waitFor();
+await page.getByRole('checkbox').check();
+await page.locator('.workspace-action').click();
+await page.getByText('2 files. Zero roadblocks.').waitFor({timeout:30000});
+console.log('JPG result:', await page.locator('.output-row').count());
+await page.setViewportSize({width:390,height:844});
+await page.goto('https://unfold.test/');
+await page.evaluate(() => document.fonts.ready);
+await page.screenshot({path:path.join(root,'test-artifacts/mobile.png'),fullPage:true});
+console.log('MOBILE OVERFLOW:',await page.evaluate(() => ({body:document.body.scrollWidth,window:innerWidth})));
+console.log('MOBILE LAYOUT:', await page.evaluate(() => ['.hero','.workspace','.dropzone','.tool-settings','.workspace-footer'].map(selector => { const r = document.querySelector(selector).getBoundingClientRect(); return {selector,top:Math.round(r.top),height:Math.round(r.height),width:Math.round(r.width)}; })));
+console.log('PAGE ERRORS:', errors);
+await browser.close();
+if(errors.length) process.exitCode = 1;

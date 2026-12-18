@@ -4,7 +4,7 @@
 
 ### Your PDFs. Without the limits.
 
-**Unlock password-protected PDFs, convert PDF to Word, merge, split, compress & protect — 100% privately, right in your browser.**
+**Unlock password-protected PDFs, convert PDF to Word, whiten photo backgrounds, merge, split, compress & protect — 100% privately, right in your browser.**
 
 No upload. No server. No sign-up. No file ever leaves your device.
 
@@ -22,7 +22,7 @@ No upload. No server. No sign-up. No file ever leaves your device.
 
 **Pdf-Unlocker** is a complete, responsive, browser-based PDF toolkit built with **React, TypeScript, HTML & CSS**. It helps you work with PDFs quickly and safely — without uploading your private documents to any server.
 
-Whether you forgot a PDF password (for your own file), need to convert a PDF to an editable Word document, merge multiple PDFs into one, or compress a large file — everything happens **locally in your browser** using modern JavaScript libraries.
+Whether you forgot a PDF password (for your own file), need to convert a PDF to an editable Word document, merge multiple PDFs into one, compress a large file, or turn a photo’s background clean white — everything happens **locally in your browser** using modern JavaScript libraries.
 
 > 🔒 **Privacy first:** All processing is done in browser memory. Your files and passwords are never sent to a server, stored, or shared.
 
@@ -33,6 +33,12 @@ Whether you forgot a PDF password (for your own file), need to convert a PDF to 
 ### 🏠 Homepage — Hero & Toolkit Workspace
 
 ![Homepage — hero and PDF toolkit workspace](docs/screenshot-home.png)
+
+### 🎨 White Background — photo background → white, with size & format controls
+
+![White Background tool with sliders and output options](docs/screenshot-whitebg-tool.png)
+
+![White Background result — ready to download](docs/screenshot-whitebg-result.png)
 
 ### ⚙️ How it works & Tool cards
 
@@ -52,6 +58,7 @@ Whether you forgot a PDF password (for your own file), need to convert a PDF to 
 | ✂️ **Split PDF** | Export individual pages or selected page ranges |
 | 🗜️ **Compress PDF** | Lossless stream & font optimization — already optimized files are kept as-is |
 | 🔐 **Protect PDF** | AES-256 password protection, including changing an existing password |
+| 🎨 **White Background** | Turn any JPG/PNG photo’s background white — adjustable background match & edge softness, output size (original / 1024 / 2048 / 4096 px) and format (PNG / JPG) |
 
 ### More highlights
 - 📂 **Drag & drop** + native multi-file selection

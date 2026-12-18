@@ -157,7 +157,7 @@ h1, h2, h3 { font-family: 'Manrope', sans-serif; }
 .sample-row-spacer { flex: 1; }
 .local-processing { display: flex; align-items: center; gap: 4px; color: #a391ad; font-size: 9.5px; }
 .local-processing svg { color: #aa9bb1; }
-.tool-settings { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 70px; border-top: 1px solid #f1edf5; border-bottom: 1px solid #f1edf5; padding-block: 12px; }
+.tool-settings { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; min-height: 70px; border-top: 1px solid #f1edf5; border-bottom: 1px solid #f1edf5; padding-block: 12px; }
 .settings-label { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .settings-label > svg { color: #b1a3bc; flex-shrink: 0; }
 .settings-label label, .settings-label strong { color: #796483; font-weight: 500; font-size: 11.5px; }
@@ -193,6 +193,18 @@ h1, h2, h3 { font-family: 'Manrope', sans-serif; }
 .page-range-input { width: 275px; border: 1px solid #e6dced; border-radius: 5px; height: 35px; background: #fefcff; color: #8d70a2; font-size: 11.5px; padding: 0 11px; }
 .page-range-input::placeholder { color: #baa6c7; }
 .quality-badge { display: inline-flex; align-items: center; gap: 4px; color: #7d9d87; padding: 5px 9px; background: #f0f7f2; border: 1px solid #e5f0e8; border-radius: 5px; font-size: 10.5px; }
+.bg-controls { display: flex; align-items: center; justify-content: flex-end; gap: 13px; flex: 1; flex-wrap: wrap; }
+.range-field { display: block; width: 132px; }
+.range-field > span { display: flex; justify-content: space-between; align-items: center; gap: 6px; color: #9a86a7; font-size: 10px; margin-bottom: 5px; }
+.range-field em { font-style: normal; color: #796483; font-weight: 600; font-size: 10.5px; background: #f6f2fa; border: 1px solid #ece4f2; border-radius: 4px; padding: 0 5px; line-height: 15px; }
+.range-field input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 4px; border-radius: 4px; background: #e9e1f0; outline: none; cursor: pointer; accent-color: #7855d9; }
+.range-field input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #7855d9; border: 2px solid #fff; box-shadow: 0 1px 4px #7855d966; cursor: pointer; }
+.range-field input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: #7855d9; border: 2px solid #fff; box-shadow: 0 1px 4px #7855d966; cursor: pointer; }
+.range-field input[type="range"]:disabled { opacity: .55; cursor: default; }
+.bg-controls .select-wrap { min-width: 142px; }
+.bg-selects { display: flex; flex-direction: column; gap: 5px; }
+.bg-selects .select-wrap { width: 152px; min-width: 0; height: 32px; }
+.bg-selects .select-wrap > svg { top: 8px; }
 .extra-options { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 10px; }
 .extra-options > .text-button { font-size: 10.5px; color: #b09ac0; }
 .extra-options > .password-input-wrap { max-width: 250px; }
@@ -458,6 +470,9 @@ h1, h2, h3 { font-family: 'Manrope', sans-serif; }
   .settings-input-group { width: 255px; }
   .settings-label p { font-size: 9.5px; }
   .settings-label label, .settings-label strong { font-size: 10.5px; }
+  .bg-controls { gap: 9px; }
+  .range-field { width: 112px; }
+  .bg-controls .select-wrap { min-width: 126px; }
   .trust-strip { padding-inline: 9px; gap: 15px; }
   .trust-item { gap: 8px; }
   .trust-item strong { font-size: 10.5px; }
@@ -514,6 +529,7 @@ h1, h2, h3 { font-family: 'Manrope', sans-serif; }
   .settings-label p { max-width: 165px; }
   .settings-label.full-width p { max-width: none; }
   .tool-settings { gap: 10px; }
+  .bg-controls { width: 100%; justify-content: space-between; }
   .password-input-wrap input { font-size: 9.5px; padding-left: 5px; }
   .password-visibility { padding: 3px; }
   .password-visibility svg { width: 14px; }
@@ -662,6 +678,11 @@ h1, h2, h3 { font-family: 'Manrope', sans-serif; }
   .footer-safety small { font-size: 8px; }
   .footer-safety > svg { width: 13px; }
   .select-wrap { min-width: 0; width: 48%; height: 34px; }
+  .bg-controls { gap: 8px 10px; }
+  .range-field { width: calc(50% - 5px); }
+  .bg-selects { flex-direction: row; width: 100%; gap: 10px; }
+  .bg-selects .select-wrap { width: calc(50% - 5px); min-width: 0; height: 34px; }
+  .bg-selects .select-wrap > svg { top: 10px; }
   .select-wrap select { font-size: 9.5px; padding-left: 8px; padding-right: 19px; }
   .select-wrap > svg { width: 12px; right: 5px; }
   .page-range-input { width: 48%; font-size: 9.5px; }

@@ -58,6 +58,7 @@ export default function Dialog({ name, onClose }: { name: DialogName; onClose: (
           <h3>Start small. Or bring a stack.</h3><p>Add up to 20 files at once, each under 50 MB. Modern browsers work best, especially for larger documents.</p>
           <h3>A locked file?</h3><p>Use the correct opening password. With several PDFs, use one shared password or choose “Different passwords” to enter one per file.</p>
           <h3>Converting to Word?</h3><p>Text-based PDFs work best. You’ll get editable paragraphs, not a perfect recreation of complex layouts. Scanned PDFs need OCR, which isn’t included.</p>
+          <h3>Photo with the wrong background?</h3><p>Open the White Background tool, drop in your image, and slide “Background match” until the background turns white. Your photo stays on your device, just like everything else here.</p>
           <h3>Something didn’t work?</h3><p>Check the message next to your file, double-check the password, or try another PDF. Your original is always safe.</p>
         </div>}
         {name === 'terms' && <div className="dialog-content">

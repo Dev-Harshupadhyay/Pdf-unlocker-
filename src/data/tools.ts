@@ -1,9 +1,9 @@
 import {
   LockOpen, FileText, Files, Images, ImagePlus, Scissors,
-  Minimize2, ShieldCheck, type LucideIcon,
+  Minimize2, ShieldCheck, PaintBucket, type LucideIcon,
 } from 'lucide-react';
 
-export type ToolId = 'unlock' | 'word' | 'merge' | 'jpg' | 'image' | 'split' | 'compress' | 'protect';
+export type ToolId = 'unlock' | 'word' | 'merge' | 'jpg' | 'image' | 'split' | 'compress' | 'protect' | 'whitebg';
 
 export interface PdfTool {
   id: ToolId;
@@ -26,6 +26,7 @@ export const tools: PdfTool[] = [
   { id: 'split', title: 'Split PDF', shortDescription: 'Keep just the pages you need.', description: 'Separate a PDF into individual, ready-to-use pages.', action: 'Split PDF', processing: 'Separating your pages', icon: Scissors, color: 'purple', output: 'PDF' },
   { id: 'compress', title: 'Compress PDF', shortDescription: 'Less weight. Same good looks.', description: 'Optimize PDF streams without reducing image quality.', action: 'Compress PDF', processing: 'Finding a little extra space', icon: Minimize2, color: 'orange', output: 'PDF' },
   { id: 'protect', title: 'Protect PDF', shortDescription: 'A little extra peace of mind.', description: 'Keep your PDF private with AES-256 password protection.', action: 'Protect PDF', processing: 'Securing your PDFs', icon: ShieldCheck, color: 'teal', output: 'PDF' },
+  { id: 'whitebg', title: 'White Background', shortDescription: 'A clean white canvas, every time.', description: 'Turn any photo’s background to white — right in your browser.', action: 'Make background white', processing: 'Whitening your background', icon: PaintBucket, color: 'pink', output: 'PNG' },
 ];
 
 export const getTool = (id: ToolId) => tools.find(tool => tool.id === id)!;

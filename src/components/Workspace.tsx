@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type DragEvent } from 'react';
 import {
   ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronDown,
   CircleCheck, CircleHelp, Download, Eye, EyeOff, File, FileCheck2, FileText,
-  FileUp, Info, KeyRound, Layers3, LoaderCircle, LockKeyhole, Plus,
-  RotateCcw, ShieldCheck, Sparkles, Trash2, Upload, X,
+  FileUp, Info, KeyRound, Layers3, LoaderCircle, LockKeyhole, PaintBucket,
+  Plus, RotateCcw, ShieldCheck, Sparkles, Trash2, Upload, X,
 } from 'lucide-react';
 import { getTool, tools, type ToolId } from '../data/tools';
 import {
@@ -37,19 +37,24 @@ export default function Workspace({ activeTool, onToolSelect, onDialog, notify, 
   const [imageQuality, setImageQuality] = useState<'standard' | 'high'>('standard');
   const [pages, setPages] = useState('');
   const [extraPassword, setExtraPassword] = useState(false);
+  const [bgTolerance, setBgTolerance] = useState(45);
+  const [bgFeather, setBgFeather] = useState(25);
+  const [outSize, setOutSize] = useState<'original' | '1024' | '2048' | '4096'>('original');
+  const [outFormat, setOutFormat] = useState<'png' | 'jpg'>('png');
   const inputRef = useRef<HTMLInputElement>(null);
   const permissionRef = useRef<HTMLInputElement>(null);
   const previousTool = useRef(activeTool);
   const cancelRef = useRef(false);
   const dragCounter = useRef(0);
-  const isImage = activeTool === 'image';
+  const isImage = activeTool === 'image' || activeTool === 'whitebg';
   const isResult = outputs.length > 0 && !busy;
 
   useEffect(() => {
-    const wasImage = previousTool.current === 'image';
+    const wasImage = previousTool.current === 'image' || previousTool.current === 'whitebg';
     setFiles(current => isImage || wasImage ? [] : current.map(item => ({ ...item, status: 'ready', error: undefined })));
     setOutputs([]); setPassword(''); setPermission(false); setError(''); setPages('');
     setIndividualPasswords(false); setExtraPassword(false); setShowPassword(false);
+    setBgTolerance(45); setBgFeather(25); setOutSize('original'); setOutFormat('png');
     previousTool.current = activeTool;
   }, [activeTool, isImage]);
 
@@ -105,7 +110,7 @@ export default function Workspace({ activeTool, onToolSelect, onDialog, notify, 
     if (!permission) { setError('Please confirm that you own these files or have permission to modify them.'); permissionRef.current?.focus(); return; }
     const currentFiles = files.map(item => ({ ...item, status: 'ready' as const, error: undefined }));
     setFiles(currentFiles); setBusy(true); onProcessing(true); setOutputs([]); cancelRef.current = false;
-    const settings = { password, individualPasswords, format, imageQuality, pages };
+    const settings = { password, individualPasswords, format, imageQuality, pages, bgTolerance, bgFeather, outSize, outFormat };
     const finished: OutputFile[] = [];
     let failures = 0;
     try {
@@ -153,7 +158,7 @@ export default function Workspace({ activeTool, onToolSelect, onDialog, notify, 
   return (
     <section className="workspace" id="workspace" aria-label="PDF toolkit workspace">
       <aside className="tool-sidebar">
-        <div className="sidebar-heading">YOUR PDF TOOLKIT <span>08</span></div>
+        <div className="sidebar-heading">YOUR PDF TOOLKIT <span>{String(tools.length).padStart(2, '0')}</span></div>
         <div className="sidebar-group-label">THE EVERYDAY ESSENTIALS</div>
         <nav className="tool-nav" aria-label="PDF tools">
           {tools.map((item, index) => <div key={item.id}>
@@ -228,11 +233,19 @@ export default function Workspace({ activeTool, onToolSelect, onDialog, notify, 
             {activeTool === 'jpg' && <><div className="settings-label"><Sparkles size={18} strokeWidth={1.7} /><div><label htmlFor="image-quality">A picture-perfect fit</label><p>One JPG image for every PDF page.</p></div></div><div className="select-wrap"><select id="image-quality" value={imageQuality} onChange={event => setImageQuality(event.target.value as 'standard' | 'high')} disabled={busy}><option value="standard">Standard quality · smaller files</option><option value="high">High quality · larger files</option></select><ChevronDown size={15} /></div></>}
             {activeTool === 'split' && <><div className="settings-label"><File size={18} strokeWidth={1.7} /><div><label htmlFor="page-ranges">Pick your pages</label><p>Leave blank to save every page separately.</p></div></div><input className="page-range-input" id="page-ranges" value={pages} onChange={event => setPages(event.target.value)} placeholder="All pages, or e.g. 1–3, 5" disabled={busy} /></>}
             {activeTool === 'merge' && <div className="settings-label full-width"><Layers3 size={19} strokeWidth={1.7} /><div><strong>Everything, in the right order.</strong><p>Add two or more PDFs. Use the arrows to arrange them before merging.</p></div></div>}
-            {isImage && <div className="settings-label full-width"><Layers3 size={19} strokeWidth={1.7} /><div><strong>A place for every picture.</strong><p>One image per A4 page. Automatic orientation. Arrange them using the arrows.</p></div></div>}
+            {activeTool === 'image' && <div className="settings-label full-width"><Layers3 size={19} strokeWidth={1.7} /><div><strong>A place for every picture.</strong><p>One image per A4 page. Automatic orientation. Arrange them using the arrows.</p></div></div>}
             {activeTool === 'compress' && <><div className="settings-label"><Sparkles size={18} strokeWidth={1.7} /><div><strong>A lighter touch</strong><p>Lossless optimization. Savings depend on your file.</p></div></div><span className="quality-badge"><Check size={13} />Original quality, always</span></>}
+            {activeTool === 'whitebg' && <><div className="settings-label"><PaintBucket size={18} strokeWidth={1.7} /><div><label htmlFor="bg-tolerance">Tune your background</label><p>Slide until the background turns white. Softer edges, cleaner results.</p></div></div><div className="bg-controls">
+              <label className="range-field" htmlFor="bg-tolerance"><span>Background match <em>{bgTolerance}</em></span><input id="bg-tolerance" type="range" min={10} max={120} value={bgTolerance} onChange={event => setBgTolerance(Number(event.target.value))} disabled={busy} /></label>
+              <label className="range-field" htmlFor="bg-feather"><span>Edge softness <em>{bgFeather}</em></span><input id="bg-feather" type="range" min={0} max={80} value={bgFeather} onChange={event => setBgFeather(Number(event.target.value))} disabled={busy} /></label>
+              <div className="bg-selects">
+                <div className="select-wrap"><select aria-label="Output size" value={outSize} onChange={event => setOutSize(event.target.value as typeof outSize)} disabled={busy}><option value="original">Original size</option><option value="1024">Max 1024 px</option><option value="2048">Max 2048 px</option><option value="4096">Max 4096 px</option></select><ChevronDown size={15} /></div>
+                <div className="select-wrap"><select aria-label="Output format" value={outFormat} onChange={event => setOutFormat(event.target.value as typeof outFormat)} disabled={busy}><option value="png">PNG · best quality</option><option value="jpg">JPG · smaller file</option></select><ChevronDown size={15} /></div>
+              </div>
+            </div></>}
           </div>
 
-          {!['unlock', 'protect', 'image'].includes(activeTool) && <div className="extra-options"><button className="text-button" onClick={() => setExtraPassword(value => !value)}><KeyRound size={12} />Password-protected PDF?<ChevronDown size={12} className={extraPassword ? 'rotate' : ''} /></button>{extraPassword && passwordField}{activeTool === 'word' && <span><Info size={12} />Best for text PDFs. Complex layouts may change.</span>}</div>}
+          {!['unlock', 'protect', 'image', 'whitebg'].includes(activeTool) && <div className="extra-options"><button className="text-button" onClick={() => setExtraPassword(value => !value)}><KeyRound size={12} />Password-protected PDF?<ChevronDown size={12} className={extraPassword ? 'rotate' : ''} /></button>{extraPassword && passwordField}{activeTool === 'word' && <span><Info size={12} />Best for text PDFs. Complex layouts may change.</span>}</div>}
           {error && <div className="inline-alert" role="alert"><Info size={15} /><span>{error}</span><button className="icon-button" aria-label="Dismiss message" onClick={() => setError('')}><X size={13} /></button></div>}
           <div className={`permission-row${error && !permission && files.length ? ' permission-error' : ''}`}>
             <label><input type="checkbox" ref={permissionRef} checked={permission} onChange={event => { setPermission(event.target.checked); if (event.target.checked) setError(''); }} disabled={busy} /><span>I own these files or have permission to modify them.</span></label>

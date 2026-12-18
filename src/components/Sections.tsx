@@ -31,7 +31,7 @@ export function HowItWorks() {
 }
 
 export function MoreTools({ onSelect }: { onSelect: (id: ToolId, scroll?: boolean) => void }) {
-  const featured: ToolId[] = ['word', 'merge', 'jpg', 'compress'];
+  const featured: ToolId[] = ['word', 'whitebg', 'merge', 'jpg'];
   return <section className="more-tools-section section-space" id="all-tools">
     <div className="section-heading section-heading-split"><div><span className="eyebrow">THERE’S A TOOL FOR THAT.</span><h2>More ways to move your work forward.</h2><p>From the first draft to the final file. We’ve got the in-between.</p></div><a href="#workspace" className="text-button browse-tools">Meet your toolkit <ArrowUpRight size={16} /></a></div>
     <div className="more-tools-grid">{featured.map(id => {
@@ -59,7 +59,8 @@ const faqs = [
   { q: 'Are my files uploaded or stored anywhere?', a: 'No. Your files and passwords stay in your browser’s temporary memory. There’s no server upload, no account, and no file storage. Refresh or close this page to clear your workspace. Download any results you want to keep first.' },
   { q: 'Will my PDFs keep their original quality?', a: 'Unlocking preserves your PDF’s original content, fonts, and page layout. Lossless compression keeps image quality, although file-size savings vary. As with any PDF editing, digital signatures may become invalid. Always review your results and keep your originals.' },
   { q: 'What should I expect from PDF to Word?', a: 'You’ll get editable text with basic styling and page breaks. It works best with text-based PDFs; complex tables, images, and exact layouts aren’t recreated. Scanned PDFs need OCR, which isn’t available here. You can also export plain text.' },
-  { q: 'Do I need an account or a subscription?', a: 'Nope. All eight tools are free to use, with no sign-up or subscription. Just bring your files and a browser. Larger jobs use your device’s memory, so working in smaller batches can help on older phones and computers.' },
+  { q: 'Do I need an account or a subscription?', a: 'Nope. All nine tools are free to use, with no sign-up or subscription. Just bring your files and a browser. Larger jobs use your device’s memory, so working in smaller batches can help on older phones and computers.' },
+  { q: 'Can I make a photo’s background white?', a: 'Yes — open the White Background tool and drop in a JPG or PNG. Slide “Background match” until the background turns white, soften the edges with “Edge softness,” pick an output size and format, and download. Everything happens in your browser; your photo is never uploaded.' },
 ];
 
 export function FAQSection() {

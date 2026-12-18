@@ -50,7 +50,7 @@ export default function Header({ onToolSelect }: HeaderProps) {
             </button>
             {menuOpen && (
               <div className="tools-dropdown" id="tools-dropdown">
-                <div className="dropdown-heading"><span>A little help for every PDF.</span><span>8 free tools</span></div>
+                <div className="dropdown-heading"><span>A little help for every PDF.</span><span>{tools.length} free tools</span></div>
                 <div className="dropdown-grid">
                   {tools.map(tool => <button key={tool.id} className="dropdown-tool" onClick={() => select(tool.id)}>
                     <span className={`tool-icon ${tool.color}`}><tool.icon size={20} strokeWidth={1.7} /></span>

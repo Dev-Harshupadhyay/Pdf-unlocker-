@@ -80,8 +80,13 @@ console.log('PASS plain text export');
 await fresh('JPG to PDF');await page.getByRole('button',{name:'Try a sample image',exact:true}).click();await page.locator('.file-row').waitFor();await run();await result();
 assert((await PDF.load((await firstDownload()).bytes)).getPageCount()===1,'Image PDF needs one page');
 console.log('PASS image to PDF');
+await fresh('White Background');await page.getByRole('button',{name:'Try a sample image',exact:true}).click();await page.locator('.file-row').waitFor();
+await run();await result();
+const whiteBg=(await firstDownload()).bytes;
+assert(whiteBg[0]===0x89&&whiteBg[1]===0x50&&whiteBg[2]===0x4e&&whiteBg[3]===0x47,'White background output must be a PNG');
+console.log('PASS white background tool, PNG output');
 await fresh();await page.locator('.help-button').click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');assert(await page.getByRole('dialog').count()===0,'Escape should close dialog');
-await page.getByRole('button',{name:'All PDF tools',exact:true}).click();assert(await page.locator('.dropdown-tool').count()===8,'All tools menu needs eight tools');await page.keyboard.press('Escape');
+await page.getByRole('button',{name:'All PDF tools',exact:true}).click();assert(await page.locator('.dropdown-tool').count()===9,'All tools menu needs nine tools');await page.keyboard.press('Escape');
 console.log('PASS help modal, escape, tools dropdown');
 for(const width of [1440,1280,1024,900,768,700,640,600,480,450,390,360]){
   await page.setViewportSize({width,height:900});

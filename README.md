@@ -28,6 +28,18 @@ Whether you forgot a PDF password (for your own file), need to convert a PDF to 
 
 ---
 
+## 📸 Screenshots
+
+### 🏠 Homepage — Hero & Toolkit Workspace
+
+![Homepage — hero and PDF toolkit workspace](docs/screenshot-home.png)
+
+### ⚙️ How it works & Tool cards
+
+![How it works and tool cards](docs/screenshot-tools.png)
+
+---
+
 ## ✨ Features
 
 | Tool | Description |
@@ -114,6 +126,7 @@ npm run preview    # Preview the production build locally
 
 ```
 Pdf-unlocker-/
+├── docs/                   # Screenshots for README
 ├── public/                 # Static assets (images, favicon)
 ├── scripts/                # Browser QA / smoke test scripts
 ├── src/

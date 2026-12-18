@@ -49,6 +49,21 @@ if (await photoTool.count()) {
   await page.locator('#workspace').screenshot({ path: path.join(outDir, 'passport-photo-editor.png') });
 }
 
+const whiteBgTool = page.locator('.tool-nav-item').filter({ hasText: /^White Background/ }).first();
+if (await whiteBgTool.count()) {
+  await whiteBgTool.click();
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: 'Try a sample image', exact: true }).click();
+  await page.locator('.file-row').waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(outDir, 'whitebg-tool.png') });
+  await page.getByRole('checkbox').check();
+  await page.locator('.workspace-action').click();
+  await page.locator('.output-row').first().waitFor({ timeout: 30000 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(outDir, 'whitebg-result.png') });
+}
+
 await browser.close();
 console.log('Screenshots saved to', outDir);
 for (const file of await fs.readdir(outDir)) console.log(' -', file);

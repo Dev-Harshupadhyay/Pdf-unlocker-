@@ -1,7 +1,5 @@
 import {
   LockOpen, FileText, Files, Images, ImagePlus, Scissors,
-import {
-  LockOpen, FileText, Files, Images, ImagePlus, Scissors,
   Minimize2, ShieldCheck, PaintBucket, IdCard, type LucideIcon,
 } from 'lucide-react';
 

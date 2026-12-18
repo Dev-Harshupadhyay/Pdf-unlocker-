@@ -24,7 +24,7 @@ No account. No image or document upload. Just useful tools in your browser.
 
 Whether you forgot a PDF password (for your own file), need to convert a PDF to an editable Word document, merge multiple PDFs into one, compress a large file, or turn a photo’s background clean white — everything happens **locally in your browser** using modern JavaScript libraries.
 
-The **Passport Photo** tool removes a portrait background on-device, places the subject on a clean white background, and exports common passport/visa dimensions or a print sheet. The **White Background** tool does the same general-purpose job for any JPG or PNG — products, documents, scans — with adjustable matching and edge softness. PDF processing remains local too.
+The **Passport Photo** tool removes a portrait background on-device, places the subject on a clean white background, and exports common passport/visa dimensions or a print sheet. The **White Background** tool is a full premium remover studio: person-aware AI cut-out (or smart color detection for everything else), one-click White / Transparent / Custom-color modes, a before-and-after comparison slider, zoomable preview, Ultra-High edge refinement, and a soft natural shadow — with subject pixels kept byte-for-byte original so nothing ever looks washed out. PDF processing remains local too.
 
 > 🔒 Your selected documents and photos are processed in browser memory. They are not uploaded to a backend or stored by this site.
 
@@ -38,11 +38,13 @@ The **Passport Photo** tool removes a portrait background on-device, places the 
 
 ![Passport photo editor with white background, size presets, and print options](docs/screenshot-passport-photo.png)
 
-### 🎨 White Background — any photo → white background, with size & format controls
+### 🎨 White Background studio — premium remover with before/after slider
 
-![White Background tool with sliders and output options](docs/screenshot-whitebg-tool.png)
+![Background remover studio landing with lime-accented upload card](docs/screenshot-studio-landing.png)
 
-![White Background result — ready to download](docs/screenshot-whitebg-result.png)
+![Background remover with before/after comparison, results, and glowing download](docs/screenshot-studio-editor.png)
+
+![Background remover dark mode](docs/screenshot-studio-dark.png)
 
 ### More tools
 
@@ -61,7 +63,7 @@ The **Passport Photo** tool removes a portrait background on-device, places the 
 | 🗜️ **Compress PDF** | Apply lossless stream/font optimization without reducing image quality. |
 | 🔐 **Protect PDF** | Apply AES-256 PDF password protection or change a password when the current one is provided. |
 | 🪪 **Passport Photo** | Remove a person’s background, make it white (or choose a light finish), crop to passport/visa/custom dimensions, and export a single photo or 4×6/A4 print sheet. |
-| 🎨 **White Background** | Turn any JPG/PNG photo’s background white — adjustable background match & edge softness, output size (original / 1024 / 2048 / 4096 px) and format (PNG / JPG). Batch of up to 20 images. |
+| 🎨 **White Background** | Premium background-remover studio: person-aware AI cut-out or smart color detection, one-click **White / Transparent / Custom color** modes, before/after comparison slider, zoom preview, Ultra-High edge refinement (adaptive 0.5–1 px feather), optional soft natural shadow, JPG/PNG/WebP in and out, original resolution, batch of 20 with ZIP download — 100% on-device. |
 
 ### Passport Photo details
 

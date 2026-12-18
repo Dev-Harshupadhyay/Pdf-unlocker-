@@ -154,6 +154,56 @@ export async function removePersonBackground(file: File, onStage: (stage: 'model
   return URL.createObjectURL(cutoutBlob);
 }
 
+/**
+ * Runs the on-device person segmenter and returns a raw confidence mask,
+ * or null when the model cannot start or no clear person is found.
+ * Callers fall back to smart colour detection when this returns null.
+ */
+export async function personMaskForBitmap(bitmap: ImageBitmap): Promise<{ values: Float32Array; width: number; height: number } | null> {
+  try {
+    const segmenter = await getSegmenter();
+    const maxSide = 768;
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(bitmap, 0, 0, width, height);
+
+    const mask = await new Promise<{ values: Float32Array; width: number; height: number } | null>(resolve => {
+      try {
+        segmenter.segment(canvas, result => {
+          const personMask = result.confidenceMasks?.[1] ?? result.confidenceMasks?.[0];
+          if (!personMask || !personMask.hasFloat32Array()) { resolve(null); return; }
+          resolve({ values: new Float32Array(personMask.getAsFloat32Array()), width: personMask.width, height: personMask.height });
+        });
+      } catch { resolve(null); }
+    });
+    canvas.width = 0;
+    canvas.height = 0;
+    if (!mask) return null;
+
+    // Sanity check: a usable person mask has a clear subject AND a clear background.
+    let foreground = 0;
+    let background = 0;
+    const total = width * height;
+    for (let i = 0; i < mask.values.length; i++) {
+      const confidence = mask.values[i] ?? 0;
+      if (confidence > 0.56) foreground++;
+      if (confidence < 0.1) background++;
+    }
+    const foregroundRatio = foreground / Math.max(1, mask.values.length);
+    const backgroundRatio = background / Math.max(1, mask.values.length);
+    if (foregroundRatio < 0.02 || foregroundRatio > 0.97 || backgroundRatio < 0.004 || total <= 0) return null;
+    return mask;
+  } catch {
+    return null;
+  }
+}
+
 export function renderPassportPhoto(canvas: HTMLCanvasElement, foreground: CanvasImageSource, dimensions: PhotoDimensions, composition: PhotoComposition) {
   canvas.width = dimensions.widthPx;
   canvas.height = dimensions.heightPx;

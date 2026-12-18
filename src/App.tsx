@@ -3,6 +3,7 @@ import { CircleCheck, Info, ShieldCheck, Sparkles, X } from 'lucide-react';
 import Header from './components/Header';
 import Workspace from './components/Workspace';
 import PhotoWorkspace from './components/PhotoWorkspace';
+import BackgroundStudio from './components/BackgroundStudio';
 import Dialog, { type DialogName } from './components/Dialog';
 import { FAQSection, Footer, HowItWorks, MoreTools, PromiseSection, TrustStrip } from './components/Sections';
 import type { ToolId } from './data/tools';
@@ -66,7 +67,9 @@ export default function App() {
             </section>
             {activeTool === 'photo'
               ? <PhotoWorkspace onToolSelect={selectTool} onDialog={setDialog} notify={notify} onProcessing={setProcessing} />
-              : <Workspace activeTool={activeTool} onToolSelect={selectTool} onDialog={setDialog} notify={notify} onProcessing={setProcessing} />
+              : activeTool === 'whitebg'
+                ? <BackgroundStudio onToolSelect={selectTool} onDialog={setDialog} notify={notify} onProcessing={setProcessing} />
+                : <Workspace activeTool={activeTool} onToolSelect={selectTool} onDialog={setDialog} notify={notify} onProcessing={setProcessing} />
             }
             <TrustStrip />
           </div>

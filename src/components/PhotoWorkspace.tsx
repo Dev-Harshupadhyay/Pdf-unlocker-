@@ -191,7 +191,7 @@ export default function PhotoWorkspace({ onToolSelect, onDialog, notify, onProce
   return (
     <section className="workspace photo-workspace" id="workspace" aria-label="Passport photo background tool">
       <aside className="tool-sidebar">
-        <div className="sidebar-heading">YOUR FILE TOOLKIT <span>09</span></div>
+        <div className="sidebar-heading">YOUR FILE TOOLKIT <span>{String(tools.length).padStart(2, '0')}</span></div>
         <div className="sidebar-group-label">THE EVERYDAY ESSENTIALS</div>
         <nav className="tool-nav" aria-label="File tools">
           {tools.map((item, index) => <div key={item.id}>
